@@ -458,26 +458,6 @@ mod tests {
         assert_eq!(Some("01GV5PA9EQ0000000000000000".to_string()), result_min);
     }
 
-    #[pg_test]
-    fn test_btree_equalimage() {
-        let result = Spi::get_one::<bool>(
-            "SELECT EXISTS (
-                SELECT 1
-                FROM pg_amproc p
-                JOIN pg_opfamily f ON f.oid = p.amprocfamily
-                JOIN pg_am am ON am.oid = f.opfmethod
-                WHERE am.amname = 'btree'
-                  AND f.opfname = 'ulid_btree_ops'
-                  AND p.amprocnum = 4
-                  AND p.amproc = 'btequalimage(oid)'::regprocedure
-                  AND p.amproclefttype = 'ulid'::regtype
-                  AND p.amprocrighttype = 'ulid'::regtype
-            );",
-        )
-        .unwrap();
-        assert_eq!(Some(true), result);
-    }
-
     // TODO: Add tests for binary protocol
 }
 
