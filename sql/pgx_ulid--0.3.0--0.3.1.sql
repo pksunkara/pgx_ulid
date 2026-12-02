@@ -3,3 +3,22 @@ ALTER OPERATOR FAMILY ulid_btree_ops USING btree ADD
 
 ALTER FUNCTION gen_ulid() PARALLEL SAFE;
 ALTER FUNCTION gen_monotonic_ulid() PARALLEL SAFE;
+
+ALTER FUNCTION ulid_min_ulid_min_state(ulid, ulid) IMMUTABLE PARALLEL SAFE;
+ALTER FUNCTION ulid_min_ulid_min_combine(ulid, ulid) IMMUTABLE PARALLEL SAFE;
+ALTER FUNCTION ulid_max_ulid_max_state(ulid, ulid) IMMUTABLE PARALLEL SAFE;
+ALTER FUNCTION ulid_max_ulid_max_combine(ulid, ulid) IMMUTABLE PARALLEL SAFE;
+
+CREATE OR REPLACE AGGREGATE min(ulid) (
+    SFUNC = ulid_min_ulid_min_state,
+    STYPE = ulid,
+    COMBINEFUNC = ulid_min_ulid_min_combine,
+    PARALLEL = SAFE
+);
+
+CREATE OR REPLACE AGGREGATE max(ulid) (
+    SFUNC = ulid_max_ulid_max_state,
+    STYPE = ulid,
+    COMBINEFUNC = ulid_max_ulid_max_combine,
+    PARALLEL = SAFE
+);

@@ -200,6 +200,9 @@ impl Aggregate<UlidMin> for UlidMin {
     type Args = ulid;
     type State = ulid;
 
+    const PARALLEL: Option<ParallelOption> = Some(ParallelOption::Safe);
+
+    #[pgrx(immutable, parallel_safe)]
     fn state(
         current: Self::State,
         arg: Self::Args,
@@ -212,6 +215,7 @@ impl Aggregate<UlidMin> for UlidMin {
         }
     }
 
+    #[pgrx(immutable, parallel_safe)]
     fn combine(
         first: Self::State,
         second: Self::State,
@@ -234,6 +238,9 @@ impl Aggregate<UlidMax> for UlidMax {
     type Args = ulid;
     type State = ulid;
 
+    const PARALLEL: Option<ParallelOption> = Some(ParallelOption::Safe);
+
+    #[pgrx(immutable, parallel_safe)]
     fn state(
         current: Self::State,
         arg: Self::Args,
@@ -246,6 +253,7 @@ impl Aggregate<UlidMax> for UlidMax {
         }
     }
 
+    #[pgrx(immutable, parallel_safe)]
     fn combine(
         first: Self::State,
         second: Self::State,
