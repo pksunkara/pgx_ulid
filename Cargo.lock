@@ -548,7 +548,7 @@ dependencies = [
 
 [[package]]
 name = "pgx_ulid"
-version = "0.2.3"
+version = "0.3.0"
 dependencies = [
  "pgrx",
  "pgrx-tests",

@@ -105,7 +105,7 @@ ALTER OPERATOR FAMILY ulid_btree_ops USING btree ADD
     finalize,
 );
 
-#[pg_extern]
+#[pg_extern(parallel_safe)]
 fn gen_monotonic_ulid() -> ulid {
     let mut shared_bytes = SHARED_ULID.exclusive();
     let shared_ulid = InnerUlid::from(*shared_bytes);
@@ -124,7 +124,7 @@ fn gen_monotonic_ulid() -> ulid {
     ulid(*shared_bytes)
 }
 
-#[pg_extern]
+#[pg_extern(parallel_safe)]
 fn gen_ulid() -> ulid {
     ulid(InnerUlid::new().0)
 }
