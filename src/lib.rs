@@ -109,6 +109,7 @@ ALTER OPERATOR FAMILY ulid_btree_ops USING btree ADD
 fn gen_monotonic_ulid() -> ulid {
     let mut shared_bytes = SHARED_ULID.exclusive();
     let shared_ulid = InnerUlid::from(*shared_bytes);
+
     let new_ulid = if shared_ulid.is_nil()
         || SystemTime::now()
             .duration_since(SystemTime::UNIX_EPOCH)
@@ -120,7 +121,9 @@ fn gen_monotonic_ulid() -> ulid {
     } else {
         shared_ulid.increment().unwrap()
     };
+
     *shared_bytes = u128::from(new_ulid);
+
     ulid(*shared_bytes)
 }
 
@@ -132,22 +135,46 @@ fn gen_ulid() -> ulid {
 #[pg_cast(implicit, immutable, parallel_safe)]
 fn ulid_from_uuid(input: Uuid) -> ulid {
     let mut bytes = *input.as_bytes();
+
     bytes.reverse();
+
     ulid(u128::from_ne_bytes(bytes))
 }
 
 #[pg_cast(implicit, immutable, parallel_safe)]
 fn ulid_to_uuid(input: ulid) -> Uuid {
     let mut bytes = input.0.to_ne_bytes();
+
     bytes.reverse();
+
     Uuid::from_bytes(bytes)
 }
 
 #[pg_cast(implicit, immutable, parallel_safe)]
 fn ulid_to_bytea(input: ulid) -> Vec<u8> {
     let mut bytes = input.0.to_ne_bytes();
+
     bytes.reverse();
+
     bytes.to_vec()
+}
+
+#[pg_cast(implicit, immutable, parallel_safe)]
+fn bytea_to_ulid(input: &[u8]) -> ulid {
+    let Ok(mut bytes) = <[u8; 16]>::try_from(input) else {
+        ereport!(
+            ERROR,
+            PgSqlErrorCode::ERRCODE_INVALID_BINARY_REPRESENTATION,
+            format!(
+                "invalid length for ulid: expected 16 bytes, got {}",
+                input.len()
+            )
+        );
+    };
+
+    bytes.reverse();
+
+    ulid(u128::from_ne_bytes(bytes))
 }
 
 #[pg_cast(implicit, immutable, parallel_safe)]
@@ -364,6 +391,21 @@ mod tests {
         let result = Spi::get_one::<&[u8]>(&format!("SELECT '{TEXT}'::ulid::bytea;")).unwrap();
 
         assert_eq!(Some(BYTEA), result);
+    }
+
+    #[pg_test]
+    fn test_bytea_to_ulid() {
+        let result =
+            Spi::get_one::<ulid>("SELECT decode('0186cb6525d781da815c7e25a6bfe7db', 'hex')::ulid;")
+                .unwrap();
+
+        assert_eq!(Some(ulid(INT)), result);
+    }
+
+    #[pg_test]
+    #[should_panic = "invalid length for ulid: expected 16 bytes, got 1"]
+    fn test_bytea_to_ulid_invalid_length() {
+        let _ = Spi::get_one::<ulid>("SELECT decode('00', 'hex')::ulid;");
     }
 
     #[pg_test]

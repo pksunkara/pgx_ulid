@@ -22,3 +22,14 @@ CREATE OR REPLACE AGGREGATE max(ulid) (
     COMBINEFUNC = ulid_max_ulid_max_combine,
     PARALLEL = SAFE
 );
+
+CREATE FUNCTION bytea_to_ulid(
+  "input" bytea
+) RETURNS ulid
+IMMUTABLE STRICT PARALLEL SAFE
+LANGUAGE c
+AS 'MODULE_PATHNAME', 'bytea_to_ulid_wrapper';
+
+CREATE CAST (
+  bytea AS ulid
+) WITH FUNCTION bytea_to_ulid(bytea) AS IMPLICIT;
