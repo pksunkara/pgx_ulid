@@ -96,6 +96,15 @@ unsafe impl BoxRet for ulid {
     }
 }
 
+extension_sql!(
+    r#"
+ALTER OPERATOR FAMILY ulid_btree_ops USING btree ADD
+    FUNCTION 4 (ulid, ulid) btequalimage(oid);
+"#,
+    name = "ulid_btree_equalimage",
+    finalize,
+);
+
 #[pg_extern]
 fn gen_monotonic_ulid() -> ulid {
     let mut shared_bytes = SHARED_ULID.exclusive();
