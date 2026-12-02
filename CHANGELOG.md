@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.3.1
+
+### Enhancements
+* Added support for casting bytea to ulid
+* Make ulid aggregates parallel safe
+* Make ulid generation parallel safe
+* Allow ulid based indexes to be deduplicated using btree
+
 ## 0.3.0
 
 #### BREAKING
